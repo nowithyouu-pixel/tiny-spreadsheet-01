@@ -8,7 +8,7 @@ const NT=/^\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*(%?)\s*$/;
 let G;
 const tn=v=>typeof v=='number'?v:v===null?0:e(v)?v:typeof v=='boolean'?+v:(G=NT.exec(v))==null?V:+G[1]/(G[2]?100:1);
 const tt=v=>typeof v=='string'?v:v===null?'':e(v)?v:typeof v=='boolean'?(v?'TRUE':'FALSE'):''+ +v.toPrecision(15);
-const tb=v=>typeof v=='boolean'?v:e(v)?v:v===null?false:typeof v=='number'?v!==0:(v=v.toUpperCase())=='TRUE'?true:v=='FALSE'?false:V;
+const tb=v=>typeof v=='boolean'?v:e(v)?v:v===null?false:typeof v=='number'?v!==0:({TRUE:true,FALSE:false}[v=v.toUpperCase()]??V);
 const rk=v=>typeof v=='number'?0:typeof v=='string'?1:2;
 const zz=v=>typeof v=='number'?0:typeof v=='string'?'':false;
 const od=(a,b)=>{
@@ -16,7 +16,7 @@ if(a===null&&b===null)return 0;
 if(a===null)a=zz(b);else if(b===null)b=zz(a);
 const x=rk(a),y=rk(b);
 if(x!==y)return x<y?-1:1;
-if(x==1){a=a.toLowerCase();b=b.toLowerCase()}
+if(x==1)a=a.toLowerCase(),b=b.toLowerCase();
 return a<b?-1:a>b?1:0;
 };
 const TK=/\s*(?:(\d+(?:\.\d+)?)|("(?:[^"]|"")*")|(\$?[A-Z]\$?[1-9]\d{0,2}(?::\$?[A-Z]\$?[1-9]\d{0,2})?)(?![A-Za-z0-9_.(])|([A-Za-z_][A-Za-z0-9_.]*)|(<>|<=|>=|[-+*/^&=<>%(),]))/y;
@@ -96,7 +96,7 @@ const x=C.get(r*32+c);
 if(!x)return null;
 if(!x.a)return x.v;
 if(Ci.has(x))return Y;
-if(x.v===undefined){const v=ev(x.a);x.v=v===null?0:v}
+if(x.v===undefined){const v=ev(x.a);x.v=v??0}
 return x.v;
 };
 const rc=n=>n[0]=='g'?n:n[0]=='r'?['g',n[1],n[2],n[1],n[2]]:null;
@@ -237,7 +237,7 @@ if(!ct(a,3,3))return V;
 const p=[];
 for(const x of a){const v=wt(x);if(e(v))return v;p.push(v)}
 if(p[0]<1900||p[0]>9999)return U;
-const s=(new Date(Date.UTC(p[0],p[1]-1,1)).setUTCDate(p[2])-D0)/864e5;
+const s=(Date.UTC(p[0],p[1]-1,p[2])-D0)/864e5;
 return s>=61&&s<=2958465?s:U;
 },
 YEAR:a=>pt(a,0),
@@ -262,8 +262,7 @@ if(e(x))return x;
 const y=tn(b);
 if(e(y))return y;
 if(o=='+'||o=='-'||o=='*'||o=='/')return o=='/'?(y==0?D:fi(x/y)):fi(o=='+'?x+y:o=='-'?x-y:x*y);
-if(x==0&&y==0)return U;
-if(x==0&&y<0)return D;
+if(x==0)return y==0?U:y<0?D:0;
 const p=Math.pow(x,y);
 return Number.isNaN(p)?U:fi(p);
 }
@@ -272,13 +271,13 @@ l:n=>n[1],
 r:n=>g(n[1],n[2]),
 g:()=>V,
 w:()=>M,
-u:n=>{const v=ev(n[2]);if(n[1]=='+')return v;const x=tn(v);return e(x)?x:x==0?0:-x},
+u:n=>{const v=ev(n[2]);if(n[1]=='+')return v;const x=tn(v);return e(x)?x:-x||0},
 p:n=>{const x=tn(ev(n[1]));return e(x)?x:x/100},
 f:n=>{const f=FN[n[1]];return f?f(n[2]):M},
 b:n=>bn(n[1],ev(n[2]),ev(n[3]))
 };
 function ev(n){return H[n[0]](n)}
-const fm=v=>e(v)?v.e:typeof v=='boolean'?(v?'TRUE':'FALSE'):typeof v=='string'?JSON.stringify(v):v===null?'0':''+(v==0?0:v);
+const fm=v=>e(v)?v.e:typeof v=='boolean'?(v?'TRUE':'FALSE'):typeof v=='string'?JSON.stringify(v):v==null?'0':''+(v==0?0:v);
 return Rs.map(z=>z[0]+'\t'+fm(g(z[1],z[2]))+'\n').join('');
 }
 for(const d of J(I).sort()){
